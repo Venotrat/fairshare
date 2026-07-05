@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fairshare</title>
+  <script>
+    (function() {
+      var t = localStorage.getItem("fairshare-theme");
+      if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+      if (t) document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#peopleCard" class="sr-only focusable" style="position:absolute;top:0.5rem;left:0.5rem;background:var(--surface);padding:0.5rem 1rem;border-radius:var(--radius-sm);z-index:200;">Skip to content</a>
+  <div class="container">
+    <header>
+      <h1><span>Fairshare</span></h1>
+      <div class="header-actions">
+        <label class="toggle" title="Toggle dark mode">
+          <span class="sr-only">Dark mode</span>
+          <input type="checkbox" id="darkToggle" aria-label="Toggle dark mode">
+          <span class="toggle-slider"></span>
+        </label>
+        <button class="icon-btn" id="exportBtn" aria-label="Export as JSON" title="Export as JSON">&#x1F4E4;</button>
+        <label class="icon-btn" for="importFile" title="Import JSON" aria-label="Import JSON">
+          &#x1F4E5;
+          <input type="file" id="importFile" accept=".json" class="sr-only">
+        </label>
+      </div>
+    </header>
+
+    <!-- People -->
+    <section class="card" id="peopleCard" aria-label="People">
+      <div class="card-header">
+        <h2>People</h2>
+        <button class="btn btn-secondary btn-sm" id="clearPeopleBtn">Clear All</button>
+      </div>
+      <form class="form-row" id="personForm" autocomplete="off">
+        <div class="form-group">
+          <label for="personName">Name</label>
+          <input type="text" id="personName" placeholder="e.g. Alice" required>
+        </div>
+        <div class="form-group">
+          <label for="capacityWeight">Capacity Weight</label>
+          <input type="number" id="capacityWeight" value="1" min="1" step="1" required>
+        </div>
+        <div class="form-group" style="flex:2">
+          <label for="blackoutDates">Blackout Dates (comma-separated YYYY-MM-DD)</label>
+          <input type="text" id="blackoutDates" placeholder="2026-07-20, 2026-08-03">
+        </div>
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+      <ul class="list" id="peopleList"></ul>
+    </section>
+
+    <!-- Slots -->
+    <section class="card" id="slotsCard" aria-label="Slots">
+      <div class="card-header">
+        <h2>Slots</h2>
+        <button class="btn btn-secondary btn-sm" id="clearSlotsBtn">Clear All</button>
+      </div>
+      <form class="form-row" id="slotForm" autocomplete="off">
+        <div class="form-group">
+          <label for="slotDate">Date</label>
+          <input type="date" id="slotDate" required>
+        </div>
+        <div class="form-group">
+          <label for="burdenWeight">Burden Weight</label>
+          <input type="number" id="burdenWeight" value="1" min="1" step="1" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Slot</button>
+      </form>
+      <div class="recurring-options">
+        <div class="form-group">
+          <label for="recurStart">Start Date</label>
+          <input type="date" id="recurStart">
+        </div>
+        <div class="form-group">
+          <label for="recurWeeks">Weeks</label>
+          <input type="number" id="recurWeeks" value="4" min="1" max="52">
+        </div>
+        <div class="form-group">
+          <label for="recurBurden">Burden per Slot</label>
+          <input type="number" id="recurBurden" value="1" min="1" step="1">
+        </div>
+        <button class="btn btn-secondary" id="genRecurringBtn">Generate Weekly Slots</button>
+      </div>
+      <ul class="list" id="slotsList"></ul>
+    </section>
+
+    <!-- Presets -->
+    <section class="card" aria-label="Example presets">
+      <h2>Try an Example</h2>
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+        Pre-fill the form with a ready-made scenario.
+      </p>
+      <div class="presets" id="presetsContainer"></div>
+    </section>
+
+    <!-- Generate -->
+    <button class="btn btn-success" id="generateBtn" style="width:100%;padding:0.75rem;font-size:1rem;margin-bottom:1rem;">
+      Generate Schedule
+    </button>
+
+    <!-- Results -->
+    <section class="card" id="resultsCard" aria-label="Schedule results" style="display:none;">
+      <div class="card-header">
+        <h2>Schedule</h2>
+        <button class="btn btn-secondary btn-sm" id="clearScheduleBtn">Clear</button>
+      </div>
+      <div id="scheduleContainer"></div>
+      <div id="ledgerContainer"></div>
+      <div class="swap-controls" id="swapControls">
+        <label for="swapA">Swap slot #</label>
+        <input type="number" id="swapA" min="0" placeholder="0">
+        <label for="swapB">with slot #</label>
+        <input type="number" id="swapB" min="0" placeholder="1">
+        <button class="btn btn-secondary btn-sm" id="swapBtn">Swap</button>
+      </div>
+    </section>
+
+    <!-- Export/Import -->
+    <section class="card" aria-label="Export and import">
+      <h2>Export / Import</h2>
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;">
+        Your data is saved automatically in this browser. Use JSON to transfer between devices.
+      </p>
+      <div class="export-bar">
+        <button class="btn btn-secondary btn-sm" id="exportJsonBtn">Export as JSON</button>
+        <label class="btn btn-secondary btn-sm" for="importJsonBtn" style="cursor:pointer;">Import JSON
+          <input type="file" id="importJsonBtn" accept=".json" class="sr-only">
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastContainer" aria-live="polite"></div>
+
+  <script src="algorithm.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
